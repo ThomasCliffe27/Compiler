@@ -1,9 +1,8 @@
-mod lexer;
-mod tokens;
-
-use lexer::Lexer;
+use compiler::lexer::Lexer;
+use compiler::parser::Parser;
+use compiler::tokens::Token;
+use compiler::ast::Program;
 use std::fs;
-use tokens::Token;
 
 fn main() {
     let source: String = fs::read_to_string("programs/test.c").expect("Failed to read source file");
@@ -19,4 +18,16 @@ fn main() {
         }
     };
     println!("{:?}", tokens);
+
+    let mut parser = Parser::new(tokens);
+    let program: Program = match parser.parse() {
+        Ok(program) => program,
+        Err(e) => {
+            eprint!("Parser error: {e}");
+            return;
+        }
+    };
+
+    println!("{:#?}", program);
+
 }

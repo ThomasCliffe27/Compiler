@@ -2,7 +2,7 @@
 
 Currently only basic arithmetic is defined for my language.
 
-Every operation must be fully bracketed for now, for simplicity.
+Every expression must be fully bracketed for now, for simplicity.
 e.g. 1 + 2 \* 3 must be (1 + (2 \* 3))
 
 The grammar is defined below in EBNF.
