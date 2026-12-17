@@ -12,11 +12,21 @@ The grammar is defined below in EBNF.
 
 <number> ::= <digit> { <digit> }
 
+<letter> ::= 'a' | 'b' | ... | 'z' | 'A' | 'B' | ... | 'Z'
+
+<identifier> ::= <letter> { <letter> | <digit> | '_' }
+
 <operator> ::= '+' | '-' | '*' | '/'
 
-<expression> ::= <number> | '(' <expression> <operator> <expression> ')'
+<datatype> ::= "u8"
 
-<statement> ::= <expression> ';'
+<expression> ::= ( <number> | <identifier> ) | '(' <expression> <operator> <expression> ')'
+
+<declaration> ::= <datatype> <identifier> '=' <expression>
+
+<assignment> ::=  <identifier> '=' <expression>
+
+<statement> ::= <declaration> | <assignment> ';'
 
 <program> ::= { <statement> } EOF
 ```

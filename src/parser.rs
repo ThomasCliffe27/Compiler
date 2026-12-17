@@ -8,6 +8,7 @@ pub enum ParserError {
     UnexpectedEndOfInput(),
     ExpectedOperator(Token),
     ExpectedExpression(Token),
+    UnknownKeyword(Token),
 }
 
 impl fmt::Display for ParserError {
@@ -27,6 +28,10 @@ impl fmt::Display for ParserError {
 
             ParserError::ExpectedExpression(token) => {
                 write!(f, "Expected expression, found: '{:?}'", token.clone())
+            }
+
+            ParserError::ExpectedKeyword(token) => {
+                write!(f, "Unknown keyword: '{:?}'", token.clone())
             }
         }
     }
@@ -97,6 +102,7 @@ impl Parser {
     fn parse_expression(&mut self) -> Result<Expression, ParserError> {
         match self.advance() {
             Some(Token::Number(n)) => Ok(Expression::Number(n)),
+            Some(Token::Identifier(s)) => Ok(Expression::Identifier(s)),
             Some(Token::LeftBracket) => {
                 let left: Expression = self.parse_expression()?;
                 let operator: Operator = self.parse_operator()?;
@@ -118,6 +124,12 @@ impl Parser {
     }
 
     fn parse_statement(&mut self) -> Result<Statement, ParserError> {
+        // if matches!(self.peek(), Some(Token::Keyword(_))) {
+        //     let dataType: DataType = match self.advance() {
+        //         Ok(Token::Keyword("u8")) => DataType::U8,
+        //         _ => return Err(ParserError::UnknownKeyword())
+        //     }
+        // }
         let expression: Expression = self.parse_expression()?;
         self.expect(Token::Semicolon)?;
         Ok(Statement::Expression(expression))

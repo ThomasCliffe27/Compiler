@@ -88,6 +88,34 @@ impl Lexer {
         }
     }
 
+    fn get_string(&mut self, ch: char) -> String{
+        let mut token: String = String::new();
+        token.push(ch);
+
+        while let Some(ch) = self.peek() {
+            if !(ch.is_ascii_alphanumeric() || ch == '_') {
+                break;
+            }
+
+            token.push(ch);
+            self.advance();
+        }
+
+        token
+    }
+
+    fn get_identifier_or_keyword(&mut self, ch: char) -> Token {
+        let token: String = self.get_string(ch);
+        ///////////////////////////////
+        // Must generalise this later//
+        ///////////////////////////////
+        if token == "u8" {
+            Token::Keyword(token)
+        } else {
+            Token::Identifier(token)
+        }
+    }
+
     fn get_next_token(&mut self) -> Result<Token, LexerError> {
         self.skip_whitespace();
         let ch: char = match self.advance() {
@@ -97,6 +125,8 @@ impl Lexer {
 
         match ch {
             '0'..='9' => self.get_number(ch),
+            'a'..='z' | 'A'..='Z' => Ok(self.get_identifier_or_keyword(ch)),
+            '=' => Ok(Token::Equals),
             '+' => Ok(Token::Plus),
             '-' => Ok(Token::Minus),
             '*' => Ok(Token::Asterisk),
