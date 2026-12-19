@@ -11,6 +11,14 @@ pub enum DataType {
     U8,
 }
 
+impl DataType {
+    pub fn size(&self) -> u32 {
+        match self {
+            DataType::U8 => 1,
+        }
+    }
+}
+
 #[derive(Debug, PartialEq)]
 pub enum Expression {
     Number(i32),
@@ -18,8 +26,8 @@ pub enum Expression {
     Calculation {
         left: Box<Expression>,
         operator: Operator,
-        right: Box<Expression>
-    }
+        right: Box<Expression>,
+    },
 }
 
 #[derive(Debug, PartialEq)]
@@ -32,7 +40,7 @@ pub enum Statement {
     Assignment {
         identifier: String,
         value: Expression,
-    }
+    },
 }
 
 #[derive(Debug, PartialEq)]

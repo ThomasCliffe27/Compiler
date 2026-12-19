@@ -1,8 +1,8 @@
 use compiler::ast::Program;
+use compiler::codegen::CodeGen;
 use compiler::lexer::Lexer;
 use compiler::parser::Parser;
 use compiler::tokens::Token;
-// use compiler::codegen::CodeGen;
 use std::fs;
 
 fn main() {
@@ -15,7 +15,7 @@ fn main() {
         }
     };
 
-    println!("{}", source);
+    println!("\n{}", source);
 
     let mut lexer: Lexer = Lexer::new(&source);
     let tokens: Vec<Token> = match lexer.tokenise() {
@@ -25,7 +25,7 @@ fn main() {
             return;
         }
     };
-    println!("{:?}", tokens);
+    println!("{:?}\n", tokens);
 
     let mut parser: Parser = Parser::new(tokens);
     let program: Program = match parser.parse() {
@@ -36,9 +36,8 @@ fn main() {
         }
     };
 
-    println!("{:#?}", program);
+    println!("{:#?}\n", program);
 
-    /*
     let mut code_gen: CodeGen = CodeGen::new();
     match code_gen.generate_program(&program) {
         Ok(_) => (),
@@ -48,6 +47,5 @@ fn main() {
         }
     };
     let assembly: String = code_gen.get_assembly();
-    println!("{assembly}");
-    */
+    println!("{assembly}\n");
 }
