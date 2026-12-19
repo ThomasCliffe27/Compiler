@@ -1,8 +1,8 @@
+use compiler::ast::Program;
 use compiler::lexer::Lexer;
 use compiler::parser::Parser;
 use compiler::tokens::Token;
-use compiler::ast::Program;
-use compiler::codegen::CodeGen;
+// use compiler::codegen::CodeGen;
 use std::fs;
 
 fn main() {
@@ -38,6 +38,7 @@ fn main() {
 
     println!("{:#?}", program);
 
+    /*
     let mut code_gen: CodeGen = CodeGen::new();
     match code_gen.generate_program(&program) {
         Ok(_) => (),
@@ -48,5 +49,5 @@ fn main() {
     };
     let assembly: String = code_gen.get_assembly();
     println!("{assembly}");
-
+    */
 }

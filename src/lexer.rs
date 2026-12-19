@@ -1,6 +1,5 @@
-use crate::tokens::Token;
+use crate::tokens::{Keyword, Token};
 use std::fmt;
-
 
 #[derive(Debug, PartialEq)]
 pub enum LexerError {
@@ -88,7 +87,7 @@ impl Lexer {
         }
     }
 
-    fn get_string(&mut self, ch: char) -> String{
+    fn get_string(&mut self, ch: char) -> String {
         let mut token: String = String::new();
         token.push(ch);
 
@@ -109,10 +108,9 @@ impl Lexer {
         ///////////////////////////////
         // Must generalise this later//
         ///////////////////////////////
-        if token == "u8" {
-            Token::Keyword(token)
-        } else {
-            Token::Identifier(token)
+        match token.as_str() {
+            "u8" => Token::Keyword(Keyword::U8),
+            _ => Token::Identifier(token),
         }
     }
 
@@ -139,3 +137,4 @@ impl Lexer {
         }
     }
 }
+

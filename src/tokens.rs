@@ -2,7 +2,7 @@
 pub enum Token {
     Number(i32),
     Identifier(String),
-    Keyword(String),
+    Keyword(Keyword),
     Equals,
     Plus,
     Minus,
@@ -12,4 +12,9 @@ pub enum Token {
     RightBracket,
     Semicolon,
     EOF,
+}
+
+#[derive(Debug, PartialEq, Clone)]
+pub enum Keyword {
+    U8,
 }

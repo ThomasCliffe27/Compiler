@@ -1,5 +1,5 @@
-use crate::tokens::Token;
 use crate::ast::*;
+use crate::tokens::{Keyword, Token};
 use std::fmt;
 
 #[derive(Debug, PartialEq)]
@@ -15,7 +15,12 @@ impl fmt::Display for ParserError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ParserError::UnexpectedToken(expected, found) => {
-                write!(f, "Expected: '{:?}', Found '{:?}'", expected.clone(), found.clone())
+                write!(
+                    f,
+                    "Expected: '{:?}', Found '{:?}'",
+                    expected.clone(),
+                    found.clone()
+                )
             }
 
             ParserError::UnexpectedEndOfInput() => {
@@ -30,7 +35,7 @@ impl fmt::Display for ParserError {
                 write!(f, "Expected expression, found: '{:?}'", token.clone())
             }
 
-            ParserError::ExpectedKeyword(token) => {
+            ParserError::UnknownKeyword(token) => {
                 write!(f, "Unknown keyword: '{:?}'", token.clone())
             }
         }
@@ -45,16 +50,13 @@ pub struct Parser {
 impl Parser {
     pub fn new(tokens: Vec<Token>) -> Self {
         Self {
-            tokens: tokens,
+            tokens,
             position: 0,
         }
     }
 
     pub fn parse(&mut self) -> Result<Program, ParserError> {
-        match self.parse_program() {
-            Ok(program) => return Ok(program),
-            Err(e) => return Err(e),
-        };
+        Ok(self.parse_program()?)
     }
 
     fn peek(&self) -> Option<&Token> {
@@ -74,12 +76,9 @@ impl Parser {
                 Ok(())
             }
 
-            Some(token) => Err(ParserError::UnexpectedToken(
-                expected,
-                token.clone(),
-            )),
+            Some(token) => Err(ParserError::UnexpectedToken(expected, token.clone())),
 
-            None => Err(ParserError::UnexpectedEndOfInput())
+            None => Err(ParserError::UnexpectedEndOfInput()),
         }
     }
 
@@ -110,12 +109,12 @@ impl Parser {
 
                 self.expect(Token::RightBracket)?;
 
-                Ok(Expression::Calculation { 
-                    left: Box::new(left), 
-                    operator, 
-                    right: Box::new(right) 
+                Ok(Expression::Calculation {
+                    left: Box::new(left),
+                    operator,
+                    right: Box::new(right),
                 })
-            },
+            }
 
             Some(token) => Err(ParserError::ExpectedExpression(token)),
 
@@ -124,15 +123,45 @@ impl Parser {
     }
 
     fn parse_statement(&mut self) -> Result<Statement, ParserError> {
-        // if matches!(self.peek(), Some(Token::Keyword(_))) {
-        //     let dataType: DataType = match self.advance() {
-        //         Ok(Token::Keyword("u8")) => DataType::U8,
-        //         _ => return Err(ParserError::UnknownKeyword())
-        //     }
-        // }
+        let token: Token = match self.peek() {
+            Some(token) => token.clone(),
+            None => return Err(ParserError::UnexpectedEndOfInput()),
+        };
+        let data_type: Option<DataType> = match token {
+            Token::Keyword(Keyword::U8) => Some(DataType::U8),
+            _ => None,
+        };
+        if data_type.is_some() {
+            self.advance();
+        }
+        let token: Token = match self.advance() {
+            Some(token) => token,
+            None => return Err(ParserError::UnexpectedEndOfInput()),
+        };
+        let identifier: String = match token {
+            Token::Identifier(s) => s,
+            _ => {
+                return Err(ParserError::UnexpectedToken(
+                    Token::Identifier("Identifier".to_string()),
+                    token,
+                ));
+            }
+        };
+        self.expect(Token::Equals)?;
         let expression: Expression = self.parse_expression()?;
         self.expect(Token::Semicolon)?;
-        Ok(Statement::Expression(expression))
+        if let Some(data) = data_type {
+            Ok(Statement::Declaration {
+                identifier,
+                datatype: data,
+                value: expression,
+            })
+        } else {
+            Ok(Statement::Assignment {
+                identifier,
+                value: expression,
+            })
+        }
     }
 
     fn parse_program(&mut self) -> Result<Program, ParserError> {
@@ -140,13 +169,15 @@ impl Parser {
 
         while match self.peek() {
             Some(token) => token.clone(),
-            None => return  Err(ParserError::UnexpectedEndOfInput()),
-        } != Token::EOF {
+            None => return Err(ParserError::UnexpectedEndOfInput()),
+        } != Token::EOF
+        {
             statements.push(self.parse_statement()?);
         }
 
         self.expect(Token::EOF)?;
 
-        Ok(Program{statements})
+        Ok(Program { statements })
     }
 }
+

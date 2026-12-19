@@ -20,7 +20,8 @@ The grammar is defined below in EBNF.
 
 <datatype> ::= "u8"
 
-<expression> ::= ( <number> | <identifier> ) | '(' <expression> <operator> <expression> ')'
+<expression> ::= ( <number> | <identifier> ) |
+                 '(' <expression> <operator> <expression> ')'
 
 <declaration> ::= <datatype> <identifier> '=' <expression>
 
