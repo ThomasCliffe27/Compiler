@@ -65,15 +65,21 @@ pub struct CodeGen {
     next_address: u32,
 }
 
-impl CodeGen {
-    pub fn new() -> Self {
+impl Default for CodeGen {
+    fn default() -> Self {
         Self {
             regs: [RegAllocs::Unused; 16],
             instructions: Vec::new(),
 
             variables: HashMap::new(),
-            next_address: 16384,
+            next_address: 0x4000,
         }
+    }
+}
+
+impl CodeGen {
+    pub fn new() -> Self {
+        Self::default()
     }
 
     pub fn get_assembly(&self) -> String {
@@ -193,4 +199,3 @@ impl CodeGen {
         Ok(address)
     }
 }
-

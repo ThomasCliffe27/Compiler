@@ -56,7 +56,7 @@ impl Parser {
     }
 
     pub fn parse(&mut self) -> Result<Program, ParserError> {
-        Ok(self.parse_program()?)
+        self.parse_program()
     }
 
     fn peek(&self) -> Option<&Token> {
@@ -180,4 +180,3 @@ impl Parser {
         Ok(Program { statements })
     }
 }
-
